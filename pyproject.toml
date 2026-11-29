@@ -1,0 +1,23 @@
+[project]
+name = "cross-dataset-nids"
+version = "1.0.0"
+description = "Live replay demo and DevSecOps pipeline for the MSc dissertation on cross-dataset NIDS generalisation and drift gating"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 125
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "S"]
+ignore = ["S101"]          # assert is fine in tests and scripts
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+
+[tool.bandit]
+exclude_dirs = ["tests"]

@@ -1,0 +1,174 @@
+# Release: runs when a version tag (for example v1.0.0) is pushed.
+#
+#   checks  -> the full CI (lint, tests, offline gate check, promotion check, security scans)
+#   build   -> fetch pinned artefacts, build image, Trivy scan + SBOM, smoke test, memory check, push to GHCR
+#   deploy  -> waits for YOUR approval (environment "production"), then Render deploys this exact image digest,
+#              and the live service is checked again (version + offline gate check)
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/connect4deepak/cross-dataset-nids
+  MAX_MEMORY_MB: "480"          # Render free instances have about 512 MB of RAM
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+      pull-requests: read
+
+  build:
+    name: Build, scan, smoke test and push image
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image_digest: ${{ steps.push.outputs.image_digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Fetch pinned model and data (SHA-256 checked)
+        run: |
+          pip install huggingface_hub==2.5.0 pyyaml==6.0.4
+          python scripts/fetch_artifacts.py
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          load: true
+          push: false
+          platforms: linux/amd64
+          tags: ${{ env.IMAGE }}:${{ github.ref_name }}
+          build-args: |
+            APP_VERSION=${{ github.ref_name }}
+            GIT_SHA=${{ github.sha }}
+            IMAGE_REF=${{ env.IMAGE }}:${{ github.ref_name }}
+
+      - name: Vulnerability scan (Trivy) - fails on fixable HIGH or CRITICAL
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE }}:${{ github.ref_name }}
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH
+          vuln-type: os,library
+
+      - name: Software bill of materials (CycloneDX)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE }}:${{ github.ref_name }}
+          format: cyclonedx
+          output: sbom.cdx.json
+          skip-setup-trivy: true
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-${{ github.ref_name }}
+          path: sbom.cdx.json
+
+      - name: Smoke test the container (health, version, gate on demo batches, memory)
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          docker run -d --name nids -p 7860:7860 --memory 512m "$IMAGE:$TAG"
+          for _ in $(seq 1 45); do
+            curl -fsS http://localhost:7860/health > health.json 2>/dev/null && break
+            sleep 2
+          done
+          cat health.json
+          python -c "import json, os; h = json.load(open('health.json')); assert h['app_version'] == os.environ['TAG'], h['app_version']"
+          python scripts/offline_gate_check.py --url http://localhost:7860
+          memory=$(docker stats --no-stream --format '{{.MemUsage}}' nids | awk '{print $1}')
+          echo "Container memory after the checks: $memory"
+          echo "Container memory after the checks: $memory" >> "$GITHUB_STEP_SUMMARY"
+          python -c "import sys; m = sys.argv[1]; v = float(m[:-3]) * (1024 if m.endswith('GiB') else 1); sys.exit(0 if v <= float(sys.argv[2]) else 'memory above limit')" "$memory" "$MAX_MEMORY_MB"
+
+      - name: Container logs (on failure)
+        if: failure()
+        run: docker logs nids || true
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push to GHCR (the exact image that was scanned and tested)
+        id: push
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          docker push "$IMAGE:$TAG"
+          digest=$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:$TAG")
+          echo "image_digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "### Image pushed" >> "$GITHUB_STEP_SUMMARY"
+          echo "\`$digest\`" >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    name: Deploy to Render (after approval)
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: ${{ vars.RENDER_URL }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Ask Render to deploy this exact image digest
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+          IMAGE_DIGEST: ${{ needs.build.outputs.image_digest }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "The RENDER_DEPLOY_HOOK secret is missing in the production environment"; exit 1; fi
+          encoded=$(python3 -c "import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=''))" "$IMAGE_DIGEST")
+          code=$(curl -s -o /dev/null -w "%{http_code}" -X POST "${HOOK}&imgURL=${encoded}")
+          echo "Render answered HTTP $code"
+          if [ "$code" != "200" ] && [ "$code" != "202" ]; then exit 1; fi
+
+      - name: Wait until the new version is live
+        env:
+          URL: ${{ vars.RENDER_URL }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [ -z "$URL" ]; then echo "The RENDER_URL variable is missing"; exit 1; fi
+          for i in $(seq 1 60); do
+            version=$(curl -fsS --max-time 30 "$URL/health" | python3 -c "import json, sys; print(json.load(sys.stdin)['app_version'])" 2>/dev/null || true)
+            echo "attempt $i: live version = ${version:-not ready}"
+            if [ "$version" = "$TAG" ]; then exit 0; fi
+            sleep 15
+          done
+          echo "The new version did not go live in 15 minutes"; exit 1
+
+      - name: Check the live service (offline gate check against the deployed API)
+        env:
+          URL: ${{ vars.RENDER_URL }}
+        run: python3 scripts/offline_gate_check.py --url "$URL"
