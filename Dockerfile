@@ -32,7 +32,16 @@ WORKDIR /app
 RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin appuser
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# 1. apply Debian security updates to the base image (Trivy blocks fixable HIGH/CRITICAL findings)
+# 2. install the pinned packages
+# 3. remove pip itself: it is not needed at run time, and its bundled copies of urllib3, msgpack
+#    and setuptools carried known vulnerabilities (found by Trivy in the first v1.0.0 build)
+RUN apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/* \
+ && pip install --no-cache-dir -r requirements.txt \
+ && python -m pip uninstall -y pip \
+ && rm -rf /usr/local/lib/python3.13/ensurepip
 
 COPY config.yaml .
 COPY src/ src/
