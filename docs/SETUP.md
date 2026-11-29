@@ -27,12 +27,16 @@ Both are public, so the pipeline and the app need **no** Hugging Face token to d
 
 ## 3. First release (creates the image)
 
+The first tag, `v1.0.0`, failed the Trivy scan (vulnerable libraries bundled inside pip, and one Debian package
+with a fix available). That is the pipeline doing its job: the image was never pushed. The fix is released as
+`v1.0.1` (GitHub → Releases → Draft a new release → tag `v1.0.1` on `main` → Publish), or:
+
 ```bash
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.0.1
+git push origin v1.0.1
 ```
 
-The **build** job pushes `ghcr.io/connect4deepak/cross-dataset-nids:v1.0.0`. The **deploy** job then waits for
+The **build** job pushes `ghcr.io/connect4deepak/cross-dataset-nids:v1.0.1`. The **deploy** job then waits for
 your approval. Do **not** approve yet: do steps 4 and 5 first.
 
 ## 4. Make the image public and create the Render service
@@ -40,7 +44,7 @@ your approval. Do **not** approve yet: do steps 4 and 5 first.
 1. GitHub → your profile → **Packages → cross-dataset-nids → Package settings → Change visibility → Public**
    (Render can then pull it without a registry credential).
 2. [render.com](https://render.com) → sign up with GitHub → **New → Web Service → Existing image**
-   - Image URL: `ghcr.io/connect4deepak/cross-dataset-nids:v1.0.0`
+   - Image URL: `ghcr.io/connect4deepak/cross-dataset-nids:v1.0.1`
    - Name: `cross-dataset-nids` · Region: Frankfurt (EU) · Instance type: **Free**
    - Advanced → Health check path: `/health`
    - No environment variables are needed (Render sets `PORT`; the image reads it).
@@ -51,7 +55,7 @@ your approval. Do **not** approve yet: do steps 4 and 5 first.
 ## 5. Approve the first deployment
 
 GitHub → Actions → the running **Release** → **Review deployments → production → Approve and deploy**.
-The job asks Render to deploy the exact image digest, waits for `/health` to report `v1.0.0`, and runs the
+The job asks Render to deploy the exact image digest, waits for `/health` to report the new version, and runs the
 gate check against the live API.
 
 ## 6. Monitor
