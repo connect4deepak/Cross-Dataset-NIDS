@@ -1,0 +1,47 @@
+# Daily monitor: is the live service up, and does the drift gate still behave as expected?
+# On failure it opens (or comments on) a GitHub issue. A person decides what to do - no automatic retraining.
+name: Monitor
+
+on:
+  schedule:
+    - cron: "17 6 * * *"        # every day at 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: ${{ vars.RENDER_URL != '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Health (free instances sleep, so allow time to wake up)
+        env:
+          URL: ${{ vars.RENDER_URL }}
+        run: curl -fsS --retry 12 --retry-delay 15 --retry-all-errors --max-time 60 "$URL/health"
+
+      - name: Drift gate still behaves as in the thesis
+        env:
+          URL: ${{ vars.RENDER_URL }}
+        run: python3 scripts/offline_gate_check.py --url "$URL"
+
+      - name: Open or update an issue on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Monitor failed: live service or drift gate"
+          number=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "Failed again on $(date -u +%F). Run: $RUN_URL"
+          else
+            gh issue create --title "$title" --body "The daily monitor failed on $(date -u +%F). Run: $RUN_URL
+          Check the service on Render, the run log, and whether the gate limits still hold. Retraining needs new labelled data and a human decision."
+          fi

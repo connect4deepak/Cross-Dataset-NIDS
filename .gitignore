@@ -1,0 +1,12 @@
+# downloaded by scripts/fetch_artifacts.py (kept on Hugging Face, not in git)
+artifacts/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.env
+.DS_Store
+sbom*.json
+trivy*.json

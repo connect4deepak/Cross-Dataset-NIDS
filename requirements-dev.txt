@@ -1,0 +1,8 @@
+# CI and local development (not inside the Docker image)
+-r requirements.txt
+huggingface_hub==2.5.0
+httpx==0.29.0
+pytest==9.2.0
+ruff==0.17.6
+bandit==1.9.4
+pip-audit==2.10.1

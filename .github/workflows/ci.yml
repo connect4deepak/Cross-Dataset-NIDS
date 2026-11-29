@@ -1,0 +1,78 @@
+# CI: runs on every push to main and every pull request, and is reused by the release workflow.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Lint, tests, gate and promotion checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Lint (ruff)
+        run: ruff check .
+
+      - name: Fetch pinned model and data from Hugging Face (SHA-256 checked)
+        run: python scripts/fetch_artifacts.py
+
+      - name: Unit and API tests
+        run: python -m pytest -q
+
+      - name: Offline gate check (normal -> Trusted, 50 % attacks -> Trusted, other network -> Alarm)
+        run: python scripts/offline_gate_check.py
+
+      - name: Promotion check (macro-F1 and CPU latency)
+        run: python scripts/promote_check.py
+
+  security:
+    name: Security scans (Bandit, pip-audit, Gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Install scanners
+        run: pip install -r requirements-dev.txt
+
+      - name: Static code scan (Bandit)
+        run: bandit -c pyproject.toml -r src app scripts
+
+      - name: Known vulnerabilities in pinned packages (pip-audit)
+        run: pip-audit -r requirements.txt
+
+      - name: Secret scan (Gitleaks, whole git history)
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,15 @@
+# only what the image needs: requirements.txt, config.yaml, src/, app/, artifacts/
+.git
+.github
+.venv
+venv
+tests
+scripts
+docs
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.ruff_cache
+*.md
+requirements-dev.txt
+pyproject.toml

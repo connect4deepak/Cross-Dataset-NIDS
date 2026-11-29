@@ -1,0 +1,25 @@
+# Pinned versions of the model and the replay data (Hugging Face)
+artifacts:
+  model_repo: connect4deepak/nids-model-registry
+  dataset_repo: connect4deepak/nids-replay
+  revision: v1.0.0
+
+# Promotion check: a model is released only if it meets these limits
+promotion:
+  min_macro_f1_same_network: 0.99     # thesis: 0.9996
+  max_ms_per_1000_flows_cpu: 50.0     # measured on the CI runner (CPU)
+
+# Live replay
+replay:
+  networks:
+    "2017": "Network A (CIC-IDS2017, the training network)"
+    "2018": "Network B (CSE-CIC-IDS2018, unseen network)"
+  default_speed: 400                  # flows per second
+  max_speed: 1000
+  max_sessions: 50
+  session_ttl_seconds: 1800
+
+# API limits
+api:
+  max_flows_per_request: 10000
+  max_body_bytes: 20000000
