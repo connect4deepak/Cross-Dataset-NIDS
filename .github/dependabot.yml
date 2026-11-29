@@ -4,6 +4,18 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+    ignore:
+      # The ML libraries stay on the thesis versions until after the viva: only security patches are allowed.
+      - dependency-name: "numpy"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "pandas"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "scikit-learn"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "xgboost-cpu"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "pyarrow"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
