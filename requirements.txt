@@ -1,5 +1,5 @@
 # Runtime (inside the Docker image). Versions match the thesis run where possible.
-numpy==2.4.6
+numpy==2.5.5
 pandas==2.2.3
 pyarrow==26.0.1
 scikit-learn==1.6.1
