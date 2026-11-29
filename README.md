@@ -68,8 +68,8 @@ March 2026 compromise of mutable `trivy-action` tags).
 ### Option 1: the released image (backup for the viva, no internet needed once pulled)
 
 ```bash
-docker pull --platform linux/amd64 ghcr.io/connect4deepak/cross-dataset-nids:v1.0.0
-docker run --rm --platform linux/amd64 -p 7860:7860 ghcr.io/connect4deepak/cross-dataset-nids:v1.0.0
+docker pull --platform linux/amd64 ghcr.io/connect4deepak/cross-dataset-nids:v1.0.1
+docker run --rm --platform linux/amd64 -p 7860:7860 ghcr.io/connect4deepak/cross-dataset-nids:v1.0.1
 # open http://localhost:7860
 ```
 
@@ -96,8 +96,8 @@ docker run --rm -p 7860:7860 cross-dataset-nids
 ## How to make a release
 
 ```bash
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.0.2          # the next version number
+git push origin v1.0.2
 ```
 
 Then open **Actions → Release**, check the build summary (scan, smoke test, memory, digest) and click
