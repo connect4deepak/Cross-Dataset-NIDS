@@ -161,9 +161,11 @@ jobs:
         run: |
           if [ -z "$URL" ]; then echo "The RENDER_URL variable is missing"; exit 1; fi
           for i in $(seq 1 60); do
-            version=$(curl -fsS --max-time 30 "$URL/health" | python3 -c "import json, sys; print(json.load(sys.stdin)['app_version'])" 2>/dev/null || true)
-            echo "attempt $i: live version = ${version:-not ready}"
+            code=$(curl -s -o health.json -w "%{http_code}" --max-time 30 "$URL/health" || echo "no answer")
+            version=$(python3 -c "import json; print(json.load(open('health.json'))['app_version'])" 2>/dev/null || true)
+            echo "attempt $i: HTTP $code, live version = ${version:-unknown}"
             if [ "$version" = "$TAG" ]; then exit 0; fi
+            if [ -z "$version" ] && [ -s health.json ]; then head -c 200 health.json; echo; fi
             sleep 15
           done
           echo "The new version did not go live in 15 minutes"; exit 1
