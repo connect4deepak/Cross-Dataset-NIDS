@@ -2,7 +2,7 @@
 # The model and replay data are copied into the image (fetched and hash-checked by the pipeline first),
 # so the image runs without internet access - this is what makes the local backup demo work.
 
-FROM python:3.13-slim
+FROM python:3.15-slim
 
 ARG APP_VERSION=dev
 ARG GIT_SHA=local
