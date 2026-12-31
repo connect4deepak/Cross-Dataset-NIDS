@@ -5,7 +5,6 @@ updates:
     schedule:
       interval: weekly
     ignore:
-      # The ML libraries stay on the thesis versions until after the viva: only security patches are allowed.
       - dependency-name: "numpy"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "pandas"
