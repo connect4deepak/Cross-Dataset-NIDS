@@ -228,7 +228,7 @@ file against its SHA-256 hash.
 1. Open the dashboard, keep **Network A** selected and press **Start**. Almost every attack is detected and the gate
    says **Trusted**.
 2. Set **Attack share** to **Busy day (50 % attacks)**. The traffic has changed, but the model still works, so the gate should
-   stay **Trusted**: this is harmless drift. (A rare false alarm is possible; the dissertation reports the rate.)
+   stay **Trusted**: this is harmless drift. (An occasional false alarm on a single batch is expected, because the limits are tight.)
 3. Set **Attack share** back to **Normal mix** and switch to **Network B**. Missed attacks rise sharply, and the gate turns to
    **Alarm** after the next check: this is harmful drift.
 4. Point out that the gate never sees the labels. Recall and batch macro-F1 use them for display only.
