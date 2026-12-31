@@ -1,12 +1,11 @@
-# Cross-Dataset NIDS: live drift gate
+# Cross-Dataset AI NIDS: live drift gate
 
 Live replay demo and DevSecOps pipeline for the MSc AI dissertation
-**"Cross-Dataset Generalisation, Explanation Stability and Drift Gating of Intrusion Detectors in DevSecOps Pipelines"**
+**"Cross-Dataset Generalisation, Explanation Stability of AI Network Intrusion Detector in DevSecOps/MLOps Pipelines"**
 (Deepak Kumar, Dublin Business School).
 
-**In one minute:** intrusion detectors score almost perfectly on the network they were trained on, but miss most
-attacks on a new one. This project measures that drop, and adds a **drift gate** that warns when the model should no
-longer be trusted, **without needing any labels**.
+**What is Network Intrusion Detector:** intrusion detectors score almost perfectly on the network they were trained on, but miss most
+attacks on a new one. This project measures that drop, and adds a drift gate that warns when the model should no longer be trusted, without needing any labels.
 
 ![Dashboard: switching to Network B raises the drift gate alarm](docs/dashboard.png)
 
@@ -231,7 +230,6 @@ file against its SHA-256 hash.
    stay **Trusted**: this is harmless drift. (An occasional false alarm on a single batch is expected, because the limits are tight.)
 3. Set **Attack share** back to **Normal mix** and switch to **Network B**. Missed attacks rise sharply, and the gate turns to
    **Alarm** after the next check: this is harmful drift.
-4. Point out that the gate never sees the labels. Recall and batch macro-F1 use them for display only.
 
 The same three cases can be checked from the command line while the application is running:
 
@@ -259,7 +257,7 @@ python scripts/offline_gate_check.py --url http://localhost:7860
 | `config.yaml` | pinned artefact versions, promotion limits, replay settings |
 | `docs/` | design document, setup guide and screenshot |
 
-The model and data are **not** stored in git. They live on Hugging Face and are pinned to the tag `v1.0.0`:
+The model and data are not stored in git. They live on Hugging Face and are pinned to the tag `v1.0.0`:
 
 - Model registry: [connect4deepak/nids-model-registry](https://huggingface.co/connect4deepak/nids-model-registry)
 - Replay data: [connect4deepak/nids-replay](https://huggingface.co/datasets/connect4deepak/nids-replay)

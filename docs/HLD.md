@@ -1,11 +1,11 @@
-# High-level design: Cross-Dataset NIDS live drift gate (v1)
+# High-level design: Cross-Dataset AI NIDS live drift gate
 
-Author: Deepak Kumar · MSc AI dissertation artefact, Dublin Business School · Updated: 31 December 2026
+Author: Deepak Kumar 
 
 ## 1. Purpose
 
-Turn the dissertation's results into a working, checked and deployable service. Benchmark test flows are replayed as live traffic,
-scored by the thesis XGBoost model, and checked every 1,000 flows by the two-signal drift gate (RQ4). Every release
+Turn the research results into a working, checked and deployable service. Benchmark test flows are replayed as live traffic,
+scored by the report XGBoost model, and checked every 1,000 flows by the two-signal drift gate (RQ4). Every release
 goes through a DevSecOps pipeline with code checks, security scans, an offline gate check, a promotion check, a
 container scan, a smoke test and a human approval.
 
@@ -15,11 +15,11 @@ To run it, see the [README](../README.md). For the one-time GitHub and Render se
 
 | In v1 | Future work |
 |---|---|
-| Replay of corrected CIC-IDS2017 / CSE-CIC-IDS2018 **test** flows | Live packet capture with CICFlowMeter on a real network |
-| XGBoost model (seed 0, trained on 2017), threshold 0.717 | Other models; multi-model comparison |
+| Replay of corrected CIC-IDS2017 / CSE-CIC-IDS2018 test flows | Live packet capture with CICFlowMeter on a real network |
+| XGBoost model (seed 0, trained on 2017) | Other models; multi-model comparison |
 | Two-signal drift gate on every 1,000 flows | Automatic retraining (deliberately left to a human) |
-| Dashboard and JSON API, packaged for Render (free) | High availability, autoscaling |
-| Local Docker run as the offline backup | Multi-architecture image |
+| Dashboard and JSON API, packaged for Render cloud | High availability, autoscaling |
+| Local Docker run setup | Multi-architecture image |
 
 ## 3. Architecture
 
@@ -37,7 +37,7 @@ GitHub repository ─► GitHub Actions
 
 GHCR image (non-root, model + data inside)
   ├─► Render free web service (public URL)
-  └─► docker run on the laptop (offline backup)
+  └─► docker run on the laptop (offline localhost)
 ```
 
 ## 4. Components
@@ -52,7 +52,7 @@ GHCR image (non-root, model + data inside)
 | `app.replay` | Per-viewer sessions, sampling by network and attack share, gate every 1,000 flows | Python |
 | `app.main` | Dashboard, `/health`, `/predict`, `/gate`, session API, security headers | FastAPI, uvicorn |
 | Image registry | Stores the exact scanned image | GHCR |
-| Runtime | Pulls and runs the approved image digest | Render (free) |
+| Runtime | Pulls and runs the approved image digest | Render cloud |
 
 ## 5. Data flow at run time
 
@@ -89,11 +89,9 @@ GHCR image (non-root, model + data inside)
 ## 8. Known limits
 
 - Replayed data is shuffled, so it has no real time order.
-- The seed 0 model falls further on Network B (macro-F1 0.535) than the thesis three-seed average (0.620).
+- The seed 0 model falls further on Network B (macro-F1 0.535) than the research three-seed average (0.620).
 - The uncertain-share limit is tight (0.002), so an occasional false alarm on normal traffic is expected (thesis: about 1 %).
 - Free Render instances sleep when idle and have limited memory.
-- There is no unit test suite. CI relies on linting, the offline gate check, the promotion check and security scans, and
+- CI relies on linting, the offline gate check, the promotion check and security scans, and
   the release adds a smoke test of the running container.
-- The image is built for amd64 only, so it runs through emulation on Apple Silicon Macs.
-- When this document was updated, the live checks after a Render deployment had not yet passed. The verified way to run
-  the demo is the Docker image, `v1.0.2`.
+- The docker image is built for amd64 only.

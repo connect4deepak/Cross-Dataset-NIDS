@@ -8,7 +8,7 @@ Never paste a token into code, a notebook or a chat. Only into the GitHub, Huggi
 
 | Step | Where | Result |
 |---|---|---|
-| [1](#1-hugging-face-done) | Hugging Face | Model and data are public (done) |
+| [1](#1-hugging-face-done) | Hugging Face | Model and data are public  |
 | [2](#2-make-the-image-public) | GitHub Packages | Render can pull the image |
 | [3](#3-create-the-render-service) | Render | A web address and a deploy hook |
 | [4](#4-github-repository-settings) | GitHub settings | The pipeline can deploy, with your approval |
@@ -22,7 +22,7 @@ Never paste a token into code, a notebook or a chat. Only into the GitHub, Huggi
 | `connect4deepak/nids-model-registry` (model) | public | `v1.0.0` |
 | `connect4deepak/nids-replay` (dataset) | public | `v1.0.0` |
 
-Both are public, so the pipeline and the app need **no** Hugging Face token to download them. `v1.0.0` is the version of
+Both are public, so the pipeline and the app need no Hugging Face token to download them. `v1.0.0` is the version of
 the **model and data**. The **application** has its own version, for example `v1.0.2`.
 
 ## 2. Make the image public
@@ -91,11 +91,10 @@ updates and removes pip from the image.
 
 ## 6. Daily monitor
 
-**Actions → Monitor → Run workflow** once by hand to check it. After that it runs every day at 06:17 UTC, and opens a
+**Actions → Monitor → Run workflow** once by hand to check it. After that it runs every day at 06:00 UTC, and opens a
 GitHub issue if the live service or the drift gate check fails.
 
 ## Free tier notes
 
 - Free Render instances sleep when idle; the first request can take a minute or more. Open the page before a demo.
-- For a presentation, use the local Docker image instead, so the demo does not depend on the internet.
-- Memory: the smoke test fails the release if the container uses more than 480 MB.
+- Use the local Docker image instead, so you don't depend on the internet.

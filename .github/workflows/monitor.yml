@@ -3,7 +3,7 @@
 name: Monitor
 on:
   schedule:
-    - cron: "17 6 * * *"        # every day at 06:17 UTC
+    - cron: "0 6 * * *"     
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,7 +14,7 @@ jobs:
     timeout-minutes: 15
     if: ${{ vars.RENDER_URL != '' }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 
         with:
           persist-credentials: false
       - name: Health (free instances sleep, so allow time to wake up)
