@@ -22,7 +22,6 @@ When only the share of attacks changes (harmless drift), the gate stays quiet.
 |---|---|
 | `src/nids/` | detector (scaler + XGBoost from JSON), drift gate, artefact download and SHA-256 check |
 | `app/` | FastAPI service: live replay dashboard and JSON API |
-| `tests/` | unit and API tests (23) |
 | `scripts/` | `fetch_artifacts.py`, `offline_gate_check.py`, `promote_check.py` |
 | `.github/workflows/` | `ci.yml`, `release.yml`, `monitor.yml` |
 | `Dockerfile` | non-root image with the model and replay data inside (works offline) |
@@ -38,7 +37,7 @@ The model and data are **not** stored in git. They live on Hugging Face and are 
 ## The pipeline
 
 ```
-push / pull request ──► CI: ruff · pytest · offline gate check · promotion check · Bandit · pip-audit · Gitleaks
+push / pull request ──► CI: ruff · offline gate check · promotion check · Bandit · pip-audit · Gitleaks
 
 tag v*.*.* ──► CI (all of the above)
            ──► build: fetch pinned artefacts (SHA-256) · docker build · Trivy (fail on HIGH/CRITICAL) · SBOM
@@ -81,7 +80,6 @@ On an Apple Silicon Mac, Docker Desktop runs the amd64 image through emulation; 
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
 python scripts/fetch_artifacts.py          # downloads v1.0.0 and checks SHA-256
-python -m pytest -q
 PYTHONPATH=src:. uvicorn app.main:app --port 7860
 ```
 
