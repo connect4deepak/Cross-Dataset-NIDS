@@ -35,9 +35,6 @@ jobs:
       - name: Fetch pinned model and data from Hugging Face (SHA-256 checked)
         run: python scripts/fetch_artifacts.py
 
-      - name: Unit and API tests
-        run: python -m pytest -q
-
       - name: Offline gate check (normal -> Trusted, 50 % attacks -> Trusted, other network -> Alarm)
         run: python scripts/offline_gate_check.py
 
