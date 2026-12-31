@@ -1,5 +1,4 @@
-# Runtime (inside the Docker image). Pinned to the versions of the thesis run on purpose:
-# the demo must behave exactly like the experiments. Dependabot is told not to bump these (see .github/dependabot.yml).
+# Runtime (inside the Docker image).
 numpy==2.4.6
 pandas==2.2.3
 pyarrow==26.0.1
