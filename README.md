@@ -1,7 +1,7 @@
 # Cross-Dataset AI NIDS: live drift gate
 
 Live replay demo and DevSecOps pipeline for the MSc AI dissertation
-**"Cross-Dataset Generalisation, Explanation Stability of AI Network Intrusion Detector in DevSecOps/MLOps Pipelines"**
+**"Cross-Dataset Generalisation and Explanation Stability of AI Network Intrusion Detectors in DevSecOps/MLOps Pipelines"**
 (Deepak Kumar, Dublin Business School).
 
 **What is Network Intrusion Detector:** intrusion detectors score almost perfectly on the network they were trained on, but miss most
