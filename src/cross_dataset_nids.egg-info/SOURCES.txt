@@ -1,0 +1,15 @@
+README.md
+pyproject.toml
+src/cross_dataset_nids.egg-info/PKG-INFO
+src/cross_dataset_nids.egg-info/SOURCES.txt
+src/cross_dataset_nids.egg-info/dependency_links.txt
+src/cross_dataset_nids.egg-info/top_level.txt
+src/nids/__init__.py
+src/nids/artifacts.py
+src/nids/gate.py
+src/nids/model.py
+src/nids/preprocess.py
+src/nids/settings.py
+tests/test_api.py
+tests/test_gate.py
+tests/test_model.py

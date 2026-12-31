@@ -1,6 +1,5 @@
-# Cross-Dataset NIDS: live replay dashboard + API
-# The model and replay data are copied into the image (fetched and hash-checked by the pipeline first),
-# so the image runs without internet access - this is what makes the local backup demo work.
+# Cross-Dataset AI NIDS: live replay dashboard + API
+# The image runs without internet access
 
 FROM python:3.13-slim
 
@@ -20,7 +19,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     IMAGE_REF=${IMAGE_REF} \
     PORT=7860
 
-LABEL org.opencontainers.image.title="cross-dataset-nids" \
+LABEL org.opencontainers.image.title="cross-dataset-ai-nids" \
       org.opencontainers.image.description="Live replay demo of an XGBoost NIDS with a two-signal drift gate" \
       org.opencontainers.image.source="https://github.com/connect4deepak/Cross-Dataset-NIDS" \
       org.opencontainers.image.version=${APP_VERSION} \
@@ -32,10 +31,6 @@ WORKDIR /app
 RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin appuser
 
 COPY requirements.txt .
-# 1. apply Debian security updates to the base image (Trivy blocks fixable HIGH/CRITICAL findings)
-# 2. install the pinned packages
-# 3. remove pip itself: it is not needed at run time, and its bundled copies of urllib3, msgpack
-#    and setuptools carried known vulnerabilities (found by Trivy in the first v1.0.0 build)
 RUN apt-get update \
  && apt-get upgrade -y --no-install-recommends \
  && rm -rf /var/lib/apt/lists/* \
