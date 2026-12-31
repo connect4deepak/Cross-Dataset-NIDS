@@ -1,10 +1,13 @@
 import json
+
 import numpy as np
 import pandas as pd
 import xgboost as xgb
 from sklearn.metrics import f1_score, roc_auc_score
 from sklearn.model_selection import StratifiedKFold
+
 from nids.settings import ARTIFACT_DIR
+
 
 def domain_auc(X_reference, X_batch, seed=0):
     if len(X_reference) < 30 or len(X_batch) < 30:
@@ -41,11 +44,11 @@ class DriftGate:
             "benign_domain_auc": domain_auc(self.X_reference_benign, X_batch[predicted == 0], seed),
             "uncertain_share": float(((scores > self.uncertain_low) & (scores < self.uncertain_high)).mean()),
         }
-        alarm = all(signals[s] == signals[s] and signals[s] > self.limits[s] for s in self.signals)  
-        signals = {k: (None if v != v else v) for k, v in signals.items()}                          
+        alarm = all(signals[s] == signals[s] and signals[s] > self.limits[s] for s in self.signals)
+        signals = {k: (None if v != v else v) for k, v in signals.items()}
         result = {"verdict": "Alarm" if alarm else "Trusted", "signals": signals, "limits": self.limits,
                   "n_flows": int(len(scores))}
-        if y_true is not None:       
+        if y_true is not None:
             result["batch_macro_f1"] = float(f1_score(y_true, predicted, average="macro", zero_division=0))
         return result
 

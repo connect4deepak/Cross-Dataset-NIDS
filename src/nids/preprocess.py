@@ -1,5 +1,8 @@
 import json
+
 import numpy as np
+
+
 class Preprocessor:
     def __init__(self, features, mean, scale, use_log=True, clip=10.0):
         self.features = list(features)

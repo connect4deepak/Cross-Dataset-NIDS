@@ -11,12 +11,14 @@ import os
 import sys
 import urllib.request
 from pathlib import Path
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 EXPECTED = {"normal": "Trusted", "attack50": "Trusted", "other": "Alarm"}
 
 def check_local():
     import pandas as pd
+
     from nids.gate import DriftGate
     from nids.model import Detector
     from nids.settings import ARTIFACT_DIR
@@ -30,10 +32,10 @@ def check_url(url):
         raise SystemExit("--url must start with http:// or https://")
     results = {}
     for name in EXPECTED:
-        request = urllib.request.Request(url.rstrip("/") + "/gate", data=json.dumps({"demo": name}).encode(),  
+        request = urllib.request.Request(url.rstrip("/") + "/gate", data=json.dumps({"demo": name}).encode(),  # noqa: S310
                                          headers={"Content-Type": "application/json"}, method="POST")
         # the scheme is checked above (http/https only)
-        with urllib.request.urlopen(request, timeout=120) as response:  
+        with urllib.request.urlopen(request, timeout=120) as response:  # noqa: S310  # nosec B310
             results[name] = json.load(response)
     return results
 

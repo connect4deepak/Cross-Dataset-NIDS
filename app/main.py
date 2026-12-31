@@ -13,11 +13,13 @@ import json
 import os
 import time
 from typing import Literal
+
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+
 from app.replay import ATTACK_MODES, ReplayData, ReplayEngine
 from nids import __version__
 from nids.gate import DriftGate
@@ -28,7 +30,7 @@ STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
 MAX_FLOWS = int(CONFIG["api"]["max_flows_per_request"])
 MAX_BODY = int(CONFIG["api"]["max_body_bytes"])
 
-# load everything once at start-up 
+# load everything once at start-up
 started = time.perf_counter()
 detector = Detector(ARTIFACT_DIR)
 gate = DriftGate(detector, ARTIFACT_DIR)
@@ -66,17 +68,17 @@ class GateRequest(BaseModel):
 class StepRequest(BaseModel):
     network: Literal["2017", "2018"] = "2017"
     speed: int = Field(default=CONFIG["replay"]["default_speed"], ge=1, le=CONFIG["replay"]["max_speed"])
-    attack_mode: Literal["natural", "low", "high"] = "natural"   
+    attack_mode: Literal["natural", "low", "high"] = "natural"
 
 def to_frame(flows):
     try:
         df = pd.DataFrame(flows)
-        detector.scale(df)                 
+        detector.scale(df)
         return df
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
 
-# pages 
+# pages
 @app.get("/", include_in_schema=False)
 def dashboard():
     return FileResponse(os.path.join(STATIC_DIR, "index.html"))
