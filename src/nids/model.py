@@ -1,20 +1,16 @@
 """The detector: scaler + XGBoost model + threshold, loaded from the exported JSON files."""
 
 import json
-
 import numpy as np
 import xgboost as xgb
-
 from nids.preprocess import Preprocessor
 from nids.settings import ARTIFACT_DIR
-
-
 class Detector:
     def __init__(self, artifact_dir=ARTIFACT_DIR):
         self.artifact_dir = artifact_dir
         self.prep = Preprocessor.from_file(artifact_dir / "model" / "preprocessor.json")
         self.model = xgb.XGBClassifier()
-        self.model.load_model(artifact_dir / "model" / "xgb_model.json")     # native JSON, no pickle
+        self.model.load_model(artifact_dir / "model" / "xgb_model.json")     
         self.model.set_params(device="cpu", n_jobs=1)
         with open(artifact_dir / "model" / "model_card.json") as f:
             self.card = json.load(f)

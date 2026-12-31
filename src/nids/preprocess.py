@@ -1,13 +1,5 @@
-"""Scaling, exactly as in the notebook: signed log -> StandardScaler -> clip to [-10, 10].
-
-The numbers come from model/preprocessor.json (plain JSON, no pickle).
-"""
-
 import json
-
 import numpy as np
-
-
 class Preprocessor:
     def __init__(self, features, mean, scale, use_log=True, clip=10.0):
         self.features = list(features)

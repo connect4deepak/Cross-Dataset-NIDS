@@ -10,14 +10,12 @@ DATA_FILES = ["replay/replay_2017.parquet", "replay/replay_2018.parquet", "gate/
               "demo/demo_normal.parquet", "demo/demo_attack50.parquet", "demo/demo_other.parquet",
               "demo/expected.json"]
 
-
 def sha256(path):
     digest = hashlib.sha256()
     with open(path, "rb") as f:
         for block in iter(lambda: f.read(1 << 20), b""):
             digest.update(block)
     return digest.hexdigest()
-
 
 def verify(artifact_dir):
     """Compare every file listed in manifest.json with its SHA-256. Returns a list of problems."""
@@ -33,7 +31,6 @@ def verify(artifact_dir):
         elif sha256(path) != manifest["files"][name]["sha256"]:
             problems.append(f"hash mismatch: {name}")
     return problems
-
 
 def fetch(artifact_dir, model_repo, dataset_repo, revision):
     """Download the pinned revision of both Hugging Face repositories into artifact_dir."""
