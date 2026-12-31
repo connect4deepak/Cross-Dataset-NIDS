@@ -1,5 +1,5 @@
 [project]
-name = "cross-dataset-nids"
+name = "cross-dataset-ai-nids"
 version = "1.0.0"
 description = "Live replay demo and DevSecOps pipeline for the MSc dissertation on cross-dataset NIDS generalisation and drift gating"
 requires-python = ">=3.12"
@@ -14,7 +14,7 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "S"]
-ignore = ["S101"]          # assert is fine in tests and scripts
+ignore = ["S101"]        
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S"]
