@@ -1,12 +1,8 @@
 [project]
 name = "cross-dataset-ai-nids"
 version = "1.0.0"
-description = "Live replay demo and DevSecOps pipeline for the MSc dissertation on cross-dataset NIDS generalisation and drift gating"
+description = "Live replay demo and DevSecOps pipeline for the MSc dissertation on cross-dataset AI NIDS generalisation and drift gating"
 requires-python = ">=3.12"
-
-[tool.pytest.ini_options]
-pythonpath = ["src", "."]
-testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 125
@@ -18,6 +14,3 @@ ignore = ["S101"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S"]
-
-[tool.bandit]
-exclude_dirs = ["tests"]
