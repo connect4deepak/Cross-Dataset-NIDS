@@ -1,9 +1,4 @@
-"""Replay engine: streams the saved TEST flows as if they were live traffic.
-
-The flows are scaled and scored once at start-up (the model is deterministic), so each step
-only picks rows and updates counters. Every GATE_BATCH flows, the drift gate checks the batch.
-Labels are used only to show live recall and false alarms, never by the model or the gate.
-"""
+#Replay engine: streams the saved TEST flows as if they were live traffic.
 
 import ctypes
 import gc
@@ -11,12 +6,9 @@ import threading
 import time
 import uuid
 from collections import Counter, deque
-
 import numpy as np
 import pandas as pd
-
 from nids.settings import ARTIFACT_DIR, CONFIG
-
 
 def release_free_memory():
     """Give memory freed by pandas/numpy back to the operating system (Linux only)."""
@@ -26,17 +18,10 @@ def release_free_memory():
     except OSError:
         pass
 
-
 ATTACK_MODES = {"natural": None, "low": 0.01, "high": 0.50}   # share of attacks in the replayed traffic
-
-
 class ReplayData:
     """Scaled features, scores, labels and families of every replay flow, per network.
-
-    Rows are scaled in chunks and families are stored as small integer codes, to keep memory low
-    (the free Render instance has little RAM).
-    """
-
+    Rows are scaled in chunks and families are stored as small integer codes, to keep memory low (the free Render instance has little RAM). """
     def __init__(self, detector, artifact_dir=ARTIFACT_DIR, chunk=20000):
         self.networks = {}
         for network in CONFIG["replay"]["networks"]:
@@ -68,11 +53,7 @@ class ReplayData:
         rows = np.concatenate([attacks, benign])
         rng.shuffle(rows)
         return rows
-
-
 class Session:
-    """One viewer's replay: their own traffic, counters and gate history."""
-
     def __init__(self):
         self.id = uuid.uuid4().hex
         self.lock = threading.Lock()
@@ -85,17 +66,15 @@ class Session:
         self.flows = self.alerts = 0
         self.tp = self.fp = self.fn = self.tn = 0
         self.next_flow_id = 1
-        self.pending = []                     # [(network, rows)] waiting for the next gate batch
+        self.pending = []                    
         self.pending_count = 0
         self.batch_number = 0
-        self.history = deque(maxlen=60)       # one point per step: flows and alerts
-        self.feed = deque(maxlen=40)          # latest alerts
-        self.gate_results = deque(maxlen=12)  # latest gate batches
+        self.history = deque(maxlen=60)    
+        self.feed = deque(maxlen=40)          
+        self.gate_results = deque(maxlen=12)  
         self.seen_by_family = Counter()
         self.detected_by_family = Counter()
         self.score_ms = 0.0
-
-
 class ReplayEngine:
     def __init__(self, detector, gate, data):
         self.detector = detector
@@ -108,7 +87,7 @@ class ReplayEngine:
         self.max_sessions = int(settings["max_sessions"])
         self.ttl = int(settings["session_ttl_seconds"])
 
-    # ---------- sessions ----------
+    # sessions 
     def new_session(self):
         with self.sessions_lock:
             now = time.time()
@@ -125,7 +104,7 @@ class ReplayEngine:
         with self.sessions_lock:
             return self.sessions.get(session_id)
 
-    # ---------- one step of traffic ----------
+    # one step of traffic
     def step(self, session, network, speed, attack_mode):
         if network not in self.data.networks:
             raise ValueError(f"Unknown network: {network}")
@@ -157,7 +136,7 @@ class ReplayEngine:
                 session.detected_by_family[family] += int(detected)
 
             now = time.strftime("%H:%M:%S")
-            for position in np.flatnonzero(alerts)[-6:]:          # newest alerts of this step
+            for position in np.flatnonzero(alerts)[-6:]:        
                 session.feed.appendleft({
                     "time": now, "flow": session.next_flow_id + int(position), "network": network,
                     "score": round(float(scores[position]), 3), "true_label": str(families[position]),
@@ -201,7 +180,7 @@ class ReplayEngine:
                        "gate_ms": round((time.perf_counter() - start) * 1000)})
         session.gate_results.appendleft(result)
 
-    # ---------- what the dashboard shows ----------
+    # what the dashboard shows 
     def snapshot(self, session):
         attacks = session.tp + session.fn
         benign = session.fp + session.tn

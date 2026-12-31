@@ -1,6 +1,6 @@
 "use strict";
 
-// ---------- state ----------
+// state 
 let session = null;
 let running = false;
 let timer = null;
@@ -12,7 +12,7 @@ const $ = (id) => document.getElementById(id);
 const pct = (v, d = 1) => (v === null || v === undefined ? "–" : (v * 100).toFixed(d) + " %");
 const num = (v) => Number(v).toLocaleString("en-GB");
 
-// ---------- API ----------
+// API 
 async function post(url, body) {
   const response = await fetch(url, {
     method: "POST",
@@ -43,7 +43,7 @@ async function step() {
   }
 }
 
-// ---------- controls ----------
+//  controls 
 function setRunning(on) {
   running = on;
   $("run").textContent = on ? "Pause" : "Start";
@@ -65,7 +65,7 @@ $("reset").addEventListener("click", async () => {
   try { render(await post(`/api/sessions/${session}/reset`)); } catch (error) { console.warn(error); }
 });
 
-// ---------- rendering ----------
+// rendering 
 function cell(row, text, className) {
   const td = document.createElement("td");
   if (className) {
@@ -178,7 +178,7 @@ function renderFamilies(families) {
   }
 }
 
-// ---------- simple canvas chart: detected and missed attacks per second ----------
+// simple canvas chart: detected and missed attacks per second
 function drawChart(history) {
   const canvas = $("chart");
   const ratio = window.devicePixelRatio || 1;
@@ -212,7 +212,7 @@ function drawChart(history) {
   }
 }
 
-// ---------- start ----------
+// start 
 (async function init() {
   try {
     const info = await (await fetch("/api/info")).json();

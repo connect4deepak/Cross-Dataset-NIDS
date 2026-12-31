@@ -1,5 +1,4 @@
 """Web service: live replay dashboard + JSON API for the pipeline.
-
 Endpoints
   GET  /                         live dashboard
   GET  /health                   status and versions (used by the pipeline and the monitor)
@@ -14,13 +13,11 @@ import json
 import os
 import time
 from typing import Literal
-
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
-
 from app.replay import ATTACK_MODES, ReplayData, ReplayEngine
 from nids import __version__
 from nids.gate import DriftGate
@@ -31,7 +28,7 @@ STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
 MAX_FLOWS = int(CONFIG["api"]["max_flows_per_request"])
 MAX_BODY = int(CONFIG["api"]["max_body_bytes"])
 
-# ---------- load everything once at start-up ----------
+# load everything once at start-up 
 started = time.perf_counter()
 detector = Detector(ARTIFACT_DIR)
 gate = DriftGate(detector, ARTIFACT_DIR)
@@ -60,36 +57,29 @@ async def security(request: Request, call_next):
     return response
 
 
-# ---------- request bodies ----------
+# request bodies
 class FlowsRequest(BaseModel):
     flows: list[dict[str, float]] = Field(min_length=1, max_length=MAX_FLOWS)
-
-
 class GateRequest(BaseModel):
     demo: Literal["normal", "attack50", "other"] | None = None
     flows: list[dict[str, float]] | None = Field(default=None, max_length=MAX_FLOWS)
-
-
 class StepRequest(BaseModel):
     network: Literal["2017", "2018"] = "2017"
     speed: int = Field(default=CONFIG["replay"]["default_speed"], ge=1, le=CONFIG["replay"]["max_speed"])
-    attack_mode: Literal["natural", "low", "high"] = "natural"    # see ATTACK_MODES in app/replay.py
-
+    attack_mode: Literal["natural", "low", "high"] = "natural"   
 
 def to_frame(flows):
     try:
         df = pd.DataFrame(flows)
-        detector.scale(df)                 # checks columns and values
+        detector.scale(df)                 
         return df
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
 
-
-# ---------- pages ----------
+# pages 
 @app.get("/", include_in_schema=False)
 def dashboard():
     return FileResponse(os.path.join(STATIC_DIR, "index.html"))
-
 
 @app.get("/health")
 def health():
@@ -108,7 +98,6 @@ def health():
         "startup_seconds": STARTUP_SECONDS,
     }
 
-
 @app.get("/api/info")
 def info():
     return {"networks": CONFIG["replay"]["networks"], "default_speed": CONFIG["replay"]["default_speed"],
@@ -117,8 +106,7 @@ def info():
             "model": detector.card["name"], "model_version": detector.card["version"],
             "app_version": os.environ.get("APP_VERSION", __version__)}
 
-
-# ---------- API for the pipeline ----------
+# API for the pipeline
 @app.post("/predict")
 def predict(request: FlowsRequest):
     df = to_frame(request.flows)
@@ -126,7 +114,6 @@ def predict(request: FlowsRequest):
     scores, alerts = detector.predict(df)
     return {"scores": [round(float(s), 6) for s in scores], "alerts": alerts.tolist(),
             "threshold": detector.threshold, "ms": round((time.perf_counter() - start) * 1000, 2)}
-
 
 @app.post("/gate")
 def run_gate(request: GateRequest):
@@ -140,12 +127,10 @@ def run_gate(request: GateRequest):
         df = to_frame(request.flows)
     return gate.check(df)
 
-
-# ---------- live replay ----------
+# live replay
 @app.post("/api/sessions")
 def new_session():
     return {"session": engine.new_session().id}
-
 
 def find_session(session_id):
     session = engine.get(session_id)
@@ -153,11 +138,9 @@ def find_session(session_id):
         raise HTTPException(status_code=404, detail="Session expired - reload the page")
     return session
 
-
 @app.post("/api/sessions/{session_id}/step")
 def step(session_id: str, request: StepRequest):
     return engine.step(find_session(session_id), request.network, request.speed, request.attack_mode)
-
 
 @app.post("/api/sessions/{session_id}/reset")
 def reset(session_id: str):
