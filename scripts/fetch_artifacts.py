@@ -2,9 +2,12 @@
 import argparse
 import sys
 from pathlib import Path
-from nids.artifacts import fetch  
-from nids.settings import CONFIG  
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from nids.artifacts import fetch  # noqa: E402
+from nids.settings import CONFIG  # noqa: E402
+
 
 def main():
     parser = argparse.ArgumentParser()

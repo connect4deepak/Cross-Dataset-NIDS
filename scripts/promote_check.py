@@ -9,12 +9,16 @@ import statistics
 import sys
 import time
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
 import pandas as pd  # noqa: E402
 from sklearn.metrics import f1_score  # noqa: E402
+
 from nids.artifacts import verify  # noqa: E402
 from nids.model import Detector  # noqa: E402
 from nids.settings import ARTIFACT_DIR, CONFIG  # noqa: E402
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
 
 def main():
     limits = CONFIG["promotion"]
@@ -35,7 +39,7 @@ def main():
 
     batch = replay.sample(1000, random_state=0)
     X = detector.scale(batch)
-    detector.score_scaled(X)                      
+    detector.score_scaled(X)
     times = []
     for _ in range(20):
         start = time.perf_counter()
