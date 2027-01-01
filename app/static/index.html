@@ -24,6 +24,7 @@
   <div class="gate-main">
     <h2>Drift gate <span class="gate-next" id="gate-next"></span></h2>
     <p class="verdict" id="verdict" role="status">Press Start to replay traffic</p>
+    <p class="reason" id="reason"></p>
   </div>
   <div class="signals">
     <div class="signal">
@@ -74,7 +75,7 @@
     <div class="kpi"><span class="label">Flows per second</span><span class="value" id="k-rate">0</span></div>
     <div class="kpi"><span class="label">Flows replayed</span><span class="value" id="k-flows">0</span></div>
     <div class="kpi"><span class="label">Alerts</span><span class="value" id="k-alerts">0</span></div>
-    <div class="kpi"><span class="label">Live recall <em>(uses labels, display only)</em></span><span class="value" id="k-recall">–</span></div>
+    <div class="kpi"><span class="label">Recall, last 10 s <em>(uses labels, display only)</em></span><span class="value" id="k-recall">–</span></div>
     <div class="kpi"><span class="label">False-alarm rate</span><span class="value" id="k-fpr">–</span></div>
     <div class="kpi"><span class="label">Scoring time</span><span class="value" id="k-ms">–</span></div>
   </div>
@@ -107,8 +108,9 @@
   (flows the model never trained on). It is a simulation of live traffic, not a live network capture.</p>
 
 <footer>
-  <p>MSc AI dissertation, Dublin Business School: <em>Cross-Dataset Generalisation, Explanation Stability and Drift Gating
-    of Intrusion Detectors in DevSecOps Pipelines</em>.</p>
+  <p>MSc AI dissertation, Dublin Business School: <em>Cross-Dataset Generalisation and Explanation Stability
+    of AI Network Intrusion Detectors in DevSecOps/MLOps Pipelines</em>.</p>
+  <p class="author">Author: <strong>Deepak Kumar</strong></p>
   <p>
     <a href="https://huggingface.co/connect4deepak/nids-model-registry" rel="noopener" target="_blank">Model registry</a> ·
     <a href="https://huggingface.co/datasets/connect4deepak/nids-replay" rel="noopener" target="_blank">Replay data</a> ·

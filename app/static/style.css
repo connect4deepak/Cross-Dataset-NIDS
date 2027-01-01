@@ -30,6 +30,8 @@ a { color: var(--accent); }
 .gate h2 { margin: 0 0 8px; }
 .gate-next { font-weight: 400; }
 .verdict { margin: 0; font-size: clamp(28px, 3vw, 44px); line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
+.reason { margin: 8px 0 0; font-size: 17px; }
+.reason:empty { display: none; }
 .signals { display: grid; gap: 14px; }
 .signal-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 7px; }
 .gate .bar { height: 12px; background: rgba(255, 255, 255, 0.28); }
@@ -87,6 +89,8 @@ td { border-bottom: 1px solid var(--border); padding: 6px; }
 
 .notice { border-left: 4px solid var(--limit); padding: 2px 14px; margin: 28px 0 20px; max-width: 90ch; }
 footer { color: var(--muted); font-size: 13px; }
+footer p { margin: 0 0 8px; }
+.author strong { color: var(--text); font-weight: 600; }
 
 @media (max-width: 900px) {
   :root { --side: 16px; }

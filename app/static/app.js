@@ -103,7 +103,7 @@ function render(data) {
   $("k-rate").textContent = num(last.flows);
   $("k-flows").textContent = num(data.flows);
   $("k-alerts").textContent = num(data.alerts);
-  $("k-recall").textContent = pct(data.recall);
+  $("k-recall").textContent = pct(recentRecall(data.history));
   $("k-fpr").textContent = pct(data.false_alarm_rate, 2);
   $("k-ms").textContent = data.score_ms_per_1000 ? data.score_ms_per_1000.toFixed(1) + " ms / 1k" : "–";
   $("gate-next").textContent = "next check in " + num(Math.max(0, gateBatch - data.pending_for_gate)) + " flows";
@@ -114,12 +114,33 @@ function render(data) {
   renderFamilies(data.families);
 }
 
+// share of attacks caught in the last 10 steps (one step = one second)
+function recentRecall(history) {
+  const recent = history.slice(-10);
+  const detected = recent.reduce((sum, h) => sum + h.detected, 0);
+  const missed = recent.reduce((sum, h) => sum + h.missed, 0);
+  return detected + missed ? detected / (detected + missed) : null;
+}
+
+// one plain sentence that explains the verdict
+function explain(latest) {
+  const auc = latest.signals.benign_domain_auc, unsure = latest.signals.uncertain_share;
+  const different = auc !== null && auc > limits.benign_domain_auc;
+  const uncertain = unsure > limits.uncertain_share;
+  if (different && uncertain) {
+    return "Traffic looks different from normal Network A traffic, and the model is unsure about " + pct(unsure) + " of flows.";
+  }
+  if (different || uncertain) return "Only one signal is above its limit, so there is no alarm.";
+  return "Both signals are within their limits.";
+}
+
 function renderGate(results) {
   const verdict = $("verdict");
   const tbody = $("gate-rows");
   if (!results.length) {
     $("gate").className = "gate waiting";
     verdict.textContent = "Waiting for the first " + num(gateBatch) + " flows";
+    $("reason").textContent = "";
     clearSignal("s1"); clearSignal("s2");
     emptyRow(tbody, 7, "No batches yet");
     return;
@@ -128,6 +149,7 @@ function renderGate(results) {
   const alarm = latest.verdict === "Alarm";
   $("gate").className = "gate " + (alarm ? "alarm" : "trusted");
   verdict.textContent = alarm ? "ALARM: harmful drift, retraining needed" : "TRUSTED: no harmful drift";
+  $("reason").textContent = explain(latest);
   setSignal("s1", latest.signals.benign_domain_auc, limits.benign_domain_auc, 1.0);
   setSignal("s2", latest.signals.uncertain_share, limits.uncertain_share, Math.max(0.1, limits.uncertain_share * 5));
 
@@ -193,7 +215,7 @@ function drawChart(history) {
 
   const pad = { left: 40, right: 10, top: 10, bottom: 24 };
   const points = 60;
-  const detected = history.map((h) => h.alerts);
+  const detected = history.map((h) => h.detected);
   const missed = history.map((h) => h.missed);
   const top = Math.max(10, ...detected, ...missed) * 1.15;
   const x = (i) => pad.left + (i / (points - 1)) * (width - pad.left - pad.right);
@@ -213,6 +235,18 @@ function drawChart(history) {
     series.forEach((v, i) => (i ? ctx.lineTo(x(i + offset), y(v)) : ctx.moveTo(x(i + offset), y(v))));
     ctx.stroke();
   }
+
+  // dashed line where the traffic switches to the other network
+  ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5; ctx.strokeStyle = "#18222f"; ctx.fillStyle = "#18222f";
+  ctx.font = "600 13px Figtree, system-ui";
+  history.forEach((h, i) => {
+    if (i === 0 || h.network === history[i - 1].network) return;
+    const at = x(i + offset - 0.5), label = "Network " + (h.network === "2017" ? "A" : "B") + " starts";
+    ctx.beginPath(); ctx.moveTo(at, pad.top); ctx.lineTo(at, height - pad.bottom); ctx.stroke();
+    const space = ctx.measureText(label).width + 8;
+    ctx.fillText(label, at - space > pad.left ? at - space : at + 8, pad.top + 12);
+  });
+  ctx.setLineDash([]);
 }
 
 // start 
