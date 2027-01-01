@@ -78,7 +78,6 @@ td { border-bottom: 1px solid var(--border); padding: 6px; }
 .tag { border-radius: 6px; padding: 1px 8px; font-size: 13px; white-space: nowrap; }
 .tag.trusted, .tag.correct { background: var(--ok-bg); color: #0b6244; }
 .tag.alarm, .tag.false { background: var(--bad-bg); color: var(--bad); }
-.hint { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
 
 /* attack families */
 .families { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px 36px; }
