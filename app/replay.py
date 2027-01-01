@@ -149,6 +149,7 @@ class ReplayEngine:
                 })
             session.next_flow_id += len(rows)
             session.history.append({"flows": int(len(rows)), "alerts": int(alerts.sum()),
+                                    "network": network, "detected": int((alerts & (y == 1)).sum()),
                                     "missed": int((~alerts & (y == 1)).sum())})
 
             session.pending.append((network, rows))

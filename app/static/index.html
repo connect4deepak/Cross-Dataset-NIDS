@@ -11,8 +11,8 @@
 <body>
 <header class="top">
   <div>
-    <h1>Cross-Dataset NIDS <span class="muted">· live drift gate</span></h1>
-    <p class="sub">XGBoost intrusion detector trained on Network A, with the two-signal drift gate from the MSc dissertation</p>
+    <h1>Cross-Dataset NIDS <span class="muted">live drift gate</span></h1>
+    <p class="sub">Replayed benchmark traffic, not a live network capture</p>
   </div>
   <div class="badges">
     <span class="badge" id="model-badge">model …</span>
@@ -20,10 +20,26 @@
   </div>
 </header>
 
-<p class="notice">Traffic is <strong>replayed</strong> from the test splits of the corrected CIC-IDS2017 and CSE-CIC-IDS2018 datasets
-  (flows the model never trained on). It is a simulation of live traffic, not a live network capture.</p>
+<section class="gate waiting" id="gate">
+  <div class="gate-main">
+    <h2>Drift gate <span class="gate-next" id="gate-next"></span></h2>
+    <p class="verdict" id="verdict" role="status">Press Start to replay traffic</p>
+    <p class="reason" id="reason"></p>
+  </div>
+  <div class="signals">
+    <div class="signal">
+      <div class="signal-head"><span>Benign-only domain AUC</span><span id="s1-text">–</span></div>
+      <div class="bar"><div class="fill" id="s1-fill"></div><div class="limit" id="s1-limit"></div></div>
+    </div>
+    <div class="signal">
+      <div class="signal-head"><span>Uncertain share (scores 0.1–0.9)</span><span id="s2-text">–</span></div>
+      <div class="bar"><div class="fill" id="s2-fill"></div><div class="limit" id="s2-limit"></div></div>
+    </div>
+  </div>
+  <p class="gate-hint">Alarm only when <strong>both</strong> signals are above their limit (yellow line). The gate never sees labels.</p>
+</section>
 
-<section class="card controls">
+<section class="controls">
   <div class="control">
     <span class="label">Traffic from</span>
     <div class="segmented" id="network">
@@ -49,71 +65,58 @@
   </div>
 </section>
 
-<section class="kpis">
-  <div class="kpi"><span class="label">Flows per second</span><span class="value" id="k-rate">0</span></div>
-  <div class="kpi"><span class="label">Flows replayed</span><span class="value" id="k-flows">0</span></div>
-  <div class="kpi"><span class="label">Alerts</span><span class="value" id="k-alerts">0</span></div>
-  <div class="kpi"><span class="label">Live recall <em>(uses labels, display only)</em></span><span class="value" id="k-recall">–</span></div>
-  <div class="kpi"><span class="label">False-alarm rate</span><span class="value" id="k-fpr">–</span></div>
-  <div class="kpi"><span class="label">Scoring time</span><span class="value" id="k-ms">–</span></div>
-</section>
-
 <section class="grid">
-  <div class="card">
+  <div class="panel">
     <h2>Attacks per second: detected vs missed</h2>
     <canvas id="chart" width="900" height="260"></canvas>
     <div class="legend"><span class="dot detected"></span>Detected <span class="dot missed"></span>Missed</div>
   </div>
-
-  <div class="card gate">
-    <h2>Drift gate <span class="muted" id="gate-next"></span></h2>
-    <div class="verdict waiting" id="verdict">Waiting for the first 1,000 flows</div>
-    <div class="signal">
-      <div class="signal-head"><span>Benign-only domain AUC</span><span id="s1-text">–</span></div>
-      <div class="bar"><div class="fill" id="s1-fill"></div><div class="limit" id="s1-limit"></div></div>
-    </div>
-    <div class="signal">
-      <div class="signal-head"><span>Uncertain share (scores 0.1–0.9)</span><span id="s2-text">–</span></div>
-      <div class="bar"><div class="fill" id="s2-fill"></div><div class="limit" id="s2-limit"></div></div>
-    </div>
-    <p class="hint">Alarm only when <strong>both</strong> signals are above their limit (black line). The gate never sees labels.</p>
+  <div class="kpis">
+    <div class="kpi"><span class="label">Flows per second</span><span class="value" id="k-rate">0</span></div>
+    <div class="kpi"><span class="label">Flows replayed</span><span class="value" id="k-flows">0</span></div>
+    <div class="kpi"><span class="label">Alerts</span><span class="value" id="k-alerts">0</span></div>
+    <div class="kpi"><span class="label">Recall, last 10 s <em>(uses labels, display only)</em></span><span class="value" id="k-recall">–</span></div>
+    <div class="kpi"><span class="label">False-alarm rate</span><span class="value" id="k-fpr">–</span></div>
+    <div class="kpi"><span class="label">Scoring time</span><span class="value" id="k-ms">–</span></div>
   </div>
 </section>
 
 <section class="grid">
-  <div class="card">
+  <div class="panel">
     <h2>Gate history (latest batches of 1,000 flows)</h2>
-    <table>
-      <thead><tr><th>#</th><th>Time</th><th>Network B share</th><th>Benign AUC</th><th>Uncertain</th><th>Verdict</th><th>Batch macro-F1*</th></tr></thead>
+    <div class="scroll"><table>
+      <thead><tr><th>#</th><th>Time</th><th>Network B share</th><th>Benign AUC</th><th>Uncertain</th><th>Verdict</th><th>Batch macro-F1</th></tr></thead>
       <tbody id="gate-rows"><tr><td colspan="7" class="muted">No batches yet</td></tr></tbody>
-    </table>
-    <p class="hint">* Uses the true labels, shown only to check the gate. A low macro-F1 means the model really needed retraining.</p>
+    </table></div>
   </div>
 
-  <div class="card">
+  <div class="panel">
     <h2>Latest alerts</h2>
-    <table>
+    <div class="scroll"><table>
       <thead><tr><th>Time</th><th>Flow</th><th>Network</th><th>Score</th><th>True label</th></tr></thead>
       <tbody id="feed-rows"><tr><td colspan="5" class="muted">No alerts yet</td></tr></tbody>
-    </table>
+    </table></div>
   </div>
 </section>
 
-<section class="card">
+<section class="panel">
   <h2>Detection by attack family (this session)</h2>
   <div id="families" class="families"><span class="muted">Start the replay to see results</span></div>
 </section>
 
+<p class="notice">Traffic is <strong>replayed</strong> from the test splits of the corrected CIC-IDS2017 and CSE-CIC-IDS2018 datasets
+  (flows the model never trained on). It is a simulation of live traffic, not a live network capture.</p>
+
 <footer>
-  <p>MSc AI dissertation, Dublin Business School: <em>Cross-Dataset Generalisation, Explanation Stability and Drift Gating
-    of Intrusion Detectors in DevSecOps Pipelines</em>.</p>
+  <p>MSc AI dissertation, Dublin Business School: <em>Cross-Dataset Generalisation and Explanation Stability
+    of AI Network Intrusion Detectors in DevSecOps/MLOps Pipelines</em>.</p>
+  <p class="author">Author: <strong>Deepak Kumar</strong></p>
   <p>
     <a href="https://huggingface.co/connect4deepak/nids-model-registry" rel="noopener" target="_blank">Model registry</a> ·
     <a href="https://huggingface.co/datasets/connect4deepak/nids-replay" rel="noopener" target="_blank">Replay data</a> ·
     <a href="https://github.com/connect4deepak/Cross-Dataset-NIDS" rel="noopener" target="_blank">Source code</a> ·
     <a href="/health" target="_blank">Health</a>
   </p>
-  <p class="muted">Data: Sharafaldin et al. (2018); corrected versions by Engelen, Rimmer and Joosen (2021) and Liu et al. (2022).</p>
 </footer>
 </body>
 </html>
