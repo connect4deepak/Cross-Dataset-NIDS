@@ -9,3 +9,4 @@ venv/
 .DS_Store
 sbom*.json
 trivy*.json
+*.egg-info/
