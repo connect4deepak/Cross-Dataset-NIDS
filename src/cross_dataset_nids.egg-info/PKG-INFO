@@ -1,5 +1,0 @@
-Metadata-Version: 2.4
-Name: cross-dataset-nids
-Version: 1.0.0
-Summary: Live replay demo and DevSecOps pipeline for the MSc dissertation on cross-dataset NIDS generalisation and drift gating
-Requires-Python: >=3.12
